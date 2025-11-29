@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singularium Task Sphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-body: #F4F7FE;
+            --white: #ffffff;
+            --text-main: #2B3674;
+            --text-secondary: #A3AED0;
+            --primary: #4318FF;
+            
+            /* Gradients */
+            --grad-urgent: linear-gradient(135deg, #FF5656 0%, #F59090 100%);
+            --grad-medium: linear-gradient(135deg, #868CFF 0%, #4318FF 100%);
+            --grad-low: linear-gradient(135deg, #ffffff 0%, #f4f7fe 100%);
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 20px; }
+        .app-container { max-width: 1400px; margin: 0 auto; }
+
+        /* HEADER & STATS */
+        .navbar { display: flex; align-items: center; margin-bottom: 30px; font-size: 24px; font-weight: 700; gap: 10px; }
+        .navbar i { color: var(--primary); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--white); border-radius: 20px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 18px 40px rgba(112, 144, 176, 0.12); }
+        .stat-icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-info h4 { margin: 0; color: var(--text-secondary); font-size: 14px; }
+        .stat-info h2 { margin: 0; font-size: 24px; }
+
+        /* MAIN LAYOUT */
+        .main-grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; }
+        
+        /* FORM CARD */
+        .form-card { background: var(--white); border-radius: 20px; padding: 30px; box-shadow: 0 18px 40px rgba(112, 144, 176, 0.12); height: fit-content; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #E0E5F2; box-sizing: border-box; font-family: inherit; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 15px; width: 100%; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { opacity: 0.9; }
+
+        /* TASK LIST */
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .view-btn { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-weight: 600; padding: 8px 15px; }
+        .view-btn.active { background: var(--white); color: var(--primary); border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        .strategy-chips { display: flex; gap: 10px; margin-bottom: 20px; }
+        .chip { padding: 8px 16px; border-radius: 20px; background: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+        .chip.active { background: #E9E3FF; color: var(--primary); border-color: var(--primary); }
+
+        .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        
+        /* TASK CARD STYLING */
+        .task-card { 
+            background: var(--white); 
+            border-radius: 20px; 
+            padding: 24px; 
+            box-shadow: 0 18px 40px rgba(112, 144, 176, 0.12); 
+            position: relative; 
+            transition: transform 0.2s; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            min-height: 180px; 
+        }
+        .task-card:hover { transform: translateY(-5px); }
+
+        .task-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .score-box { text-align: right; }
+        .score-val { font-size: 28px; font-weight: 700; line-height: 1; }
+        .score-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+        
+        .task-title { font-size: 18px; margin: 0 0 5px 0; font-weight: 700; }
+        .task-meta { font-size: 13px; opacity: 0.8; margin-bottom: 15px; display: flex; align-items: center; gap: 5px; }
+
+        /* COLOR THEMES */
+        .card-urgent { background: var(--grad-urgent); color: white; }
+        .card-urgent .score-val, .card-urgent .task-title { color: white; }
+        .card-urgent .btn-done { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); }
+        .card-urgent .btn-done:hover { background: white; color: #FF5656; }
+
+        .card-medium { background: var(--grad-medium); color: white; }
+        .card-medium .score-val, .card-medium .task-title { color: white; }
+        .card-medium .btn-done { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); }
+        .card-medium .btn-done:hover { background: white; color: #4318FF; }
+
+        .card-low { background: var(--white); color: var(--text-main); border: 1px solid #f0f0f0; }
+        .card-low .btn-done { background: #f4f7fe; color: var(--text-secondary); }
+        .card-low .btn-done:hover { background: var(--primary); color: white; }
+
+        /* NEW MARK DONE BUTTON */
+        .btn-done {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            width: 100%;
+        }
+        .btn-done.is-done {
+            background: #05CD99 !important;
+            color: white !important;
+            border: none;
+        }
+
+        .completed { opacity: 0.7; filter: grayscale(100%); }
+
+        /* MATRIX */
+        .matrix-grid { display: none; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .quadrant { background: var(--white); border-radius: 20px; padding: 20px; min-height: 200px; }
+        .mini-task { background: #F4F7FE; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; }
+
+        @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .matrix-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="navbar"><i class="ri-brain-line"></i> LearnSphere Task</div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#F4F7FE; color:#4318FF"><i class="ri-stack-line"></i></div>
+            <div class="stat-info"><h4>Total</h4><h2 id="totalCount">0</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#FFF5F5; color:#FF5656"><i class="ri-fire-line"></i></div>
+            <div class="stat-info"><h4>Urgent</h4><h2 id="urgentCount">0</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#E8F9F5; color:#05CD99"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="stat-info"><h4>Done</h4><h2 id="doneCount">0</h2></div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="form-card">
+            <h3><i class="ri-add-circle-fill" style="color:var(--primary)"></i> Add Task</h3>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="title" placeholder="e.g. Finish Report">
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="dueDate">
+            </div>
+            <div class="form-group">
+                <label>Effort (Hours)</label>
+                <input type="number" id="hours" value="1" step="0.5">
+            </div>
+            <div class="form-group">
+                <label>Importance</label>
+                <select id="importance">
+                    <option value="10">10 - Critical</option>
+                    <option value="8">8 - High</option>
+                    <option value="5" selected>5 - Medium</option>
+                    <option value="3">3 - Low</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="addTask()">Create Task</button>
+
+            <div style="margin-top:30px; padding-top:20px; border-top:1px solid #eee;">
+                <label style="color:var(--text-secondary); font-size:12px;">Bulk Import (JSON)</label>
+                <textarea id="jsonInput" style="height:60px; font-size:12px; font-family:monospace;" placeholder='[{"title":"A","importance":5}]'></textarea>
+                <button class="btn-primary" style="background:#A3AED0; margin-top:10px; padding:10px;" onclick="bulkImport()">Import</button>
+            </div>
+        </div>
+
+        <div>
+            <div class="content-header">
+                <h2>My Tasks</h2>
+                <div>
+                    <button class="view-btn active" id="btnList" onclick="toggleView('list')"><i class="ri-layout-grid-fill"></i> Grid</button>
+                    <button class="view-btn" id="btnMatrix" onclick="toggleView('matrix')"><i class="ri-layout-masonry-fill"></i> Matrix</button>
+                </div>
+            </div>
+
+            <div class="strategy-chips">
+                <div class="chip active" onclick="setStrategy('smart', this)">✨ Smart Balance</div>
+                <div class="chip" onclick="setStrategy('urgent', this)">📅 Deadline</div>
+                <div class="chip" onclick="setStrategy('impact', this)">🔥 High Impact</div>
+            </div>
+
+            <div id="taskList" class="task-grid"></div>
+
+            <div id="matrixView" class="matrix-grid">
+                <div class="quadrant" id="q1" style="border-top:4px solid #FF5656"><h4>🔥 Do First</h4></div>
+                <div class="quadrant" id="q2" style="border-top:4px solid #4318FF"><h4>📅 Schedule</h4></div>
+                <div class="quadrant" id="q3" style="border-top:4px solid #F59E0B"><h4>⚡ Delegate</h4></div>
+                <div class="quadrant" id="q4" style="border-top:4px solid #A3AED0"><h4>🗑️ Eliminate</h4></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentTasks = [];
+    let currentStrategy = 'smart';
+    
+    // Load tasks on page load
+    fetchTasks();
+
+    async function fetchTasks() {
+        try {
+            const res = await fetch('http://127.0.0.1:8000/api/tasks/suggest/');
+            const data = await res.json();
+            // If local list is empty or different, update it
+            if(currentTasks.length === 0 || data.length !== currentTasks.length) {
+                currentTasks = data;
+            }
+            render();
+        } catch (e) { console.error("Fetch Error:", e); }
+    }
+
+    async function addTask() {
+        const title = document.getElementById('title').value;
+        const dueDate = document.getElementById('dueDate').value;
+        const hours = document.getElementById('hours').value;
+        const imp = document.getElementById('importance').value;
+
+        if (!title) return alert("Title required");
+
+        try {
+            const res = await fetch('http://127.0.0.1:8000/api/tasks/analyze/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: title,
+                    due_date: dueDate || null,
+                    estimated_hours: parseFloat(hours),
+                    importance: parseInt(imp)
+                })
+            });
+            if (!res.ok) throw new Error(await res.text());
+            const newTask = await res.json();
+            currentTasks.push(newTask);
+            
+            // Reset form
+            document.getElementById('title').value = '';
+            render();
+        } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function toggleComplete(id, isChecked) {
+        try {
+            const res = await fetch(`http://127.0.0.1:8000/api/tasks/${id}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ completed: isChecked })
+            });
+            if(res.ok) {
+                const idx = currentTasks.findIndex(t => t.id === id);
+                if(idx > -1) currentTasks[idx].completed = isChecked;
+                render();
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    async function bulkImport() {
+        try {
+            const json = JSON.parse(document.getElementById('jsonInput').value);
+            const res = await fetch('http://127.0.0.1:8000/api/tasks/analyze/', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json)
+            });
+            const data = await res.json();
+            currentTasks = [...currentTasks, ...data];
+            document.getElementById('jsonInput').value = '';
+            render();
+        } catch(e) { alert("Invalid JSON"); }
+    }
+
+    function toggleView(view) {
+        document.getElementById('taskList').style.display = view === 'list' ? 'grid' : 'none';
+        document.getElementById('matrixView').style.display = view === 'matrix' ? 'grid' : 'none';
+        document.getElementById('btnList').classList.toggle('active', view === 'list');
+        document.getElementById('btnMatrix').classList.toggle('active', view === 'matrix');
+    }
+
+    function setStrategy(strat, el) {
+        currentStrategy = strat;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        render();
+    }
+
+    function render() {
+        // 1. Stats Calculation
+        document.getElementById('totalCount').innerText = currentTasks.length;
+        // Urgent Count: Only count RED cards (>200)
+        document.getElementById('urgentCount').innerText = currentTasks.filter(t => t.priority_score > 200 && !t.completed).length;
+        document.getElementById('doneCount').innerText = currentTasks.filter(t => t.completed).length;
+
+        // 2. Sorting
+        let sorted = [...currentTasks];
+        if (currentStrategy === 'smart') sorted.sort((a,b) => b.priority_score - a.priority_score);
+        else if (currentStrategy === 'urgent') sorted.sort((a,b) => new Date(a.due_date||'2099') - new Date(b.due_date||'2099'));
+        else if (currentStrategy === 'impact') sorted.sort((a,b) => b.importance - a.importance);
+
+        // 3. Render Grid List
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        
+        sorted.forEach(t => {
+            const score = Math.round(t.priority_score);
+            let theme = 'card-low'; // Default White
+            
+            // --- UPDATED COLOR THRESHOLDS ---
+            if (score > 200) {
+                theme = 'card-urgent'; // Red
+            } else if (score > 100) {
+                theme = 'card-medium'; // Purple/Blue
+            } 
+            // Else White
+
+            const doneClass = t.completed ? 'is-done' : '';
+            const doneText = t.completed ? 'Completed' : 'Mark Done';
+            const icon = t.completed ? '<i class="ri-check-double-line"></i>' : '<i class="ri-checkbox-circle-line"></i>';
+            
+            list.innerHTML += `
+            <div class="task-card ${theme} ${t.completed ? 'completed' : ''}">
+                <div class="task-header">
+                    <div><i class="ri-checkbox-circle-line" style="font-size:24px; opacity:0.8"></i></div>
+                    <div class="score-box">
+                        <div class="score-val">${score}</div>
+                        <div class="score-lbl">Score</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="task-title">${t.title}</h3>
+                    <div class="task-meta">
+                        <i class="ri-calendar-line"></i> ${t.due_date || 'No Date'} &bull; ${t.estimated_hours}h
+                    </div>
+                    
+                    <button class="btn-done ${doneClass}" onclick="toggleComplete(${t.id}, ${!t.completed})">
+                        ${icon} ${doneText}
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        // 4. Render Matrix View
+        document.querySelectorAll('.quadrant').forEach(q => {
+            const h = q.querySelector('h4').outerHTML;
+            q.innerHTML = h;
+        });
+        currentTasks.forEach(t => {
+            if(t.completed) return;
+            const days = t.due_date ? (new Date(t.due_date) - new Date())/(1000*3600*24) : 7;
+            let q = 'q4';
+            if(days<=3 && t.importance>=7) q = 'q1';
+            else if(days>3 && t.importance>=7) q = 'q2';
+            else if(days<=3 && t.importance<7) q = 'q3';
+            document.getElementById(q).innerHTML += `<div class="mini-task">${t.title}</div>`;
+        });
+    }
+</script>
+
+</body>
+</html>
